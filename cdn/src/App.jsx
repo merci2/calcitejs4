@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './App.css';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('page1');
   const [calciteLoaded, setCalciteLoaded] = useState(false);
+  const panelRef = useRef(null);
+  const shellPanelRef = useRef(null);
 
   useEffect(() => {
     // Warte bis Calcite Components geladen sind
@@ -20,13 +22,36 @@ function App() {
   useEffect(() => {
     if (!calciteLoaded) return;
 
+    const panel = panelRef.current;
+    const shellPanel = shellPanelRef.current;
+
+    // Event listener für Panel schließen
+    const handlePanelClose = () => {
+      const actions = shellPanel?.querySelectorAll('calcite-action');
+      actions?.forEach(action => (action.active = false));
+      if (shellPanel) shellPanel.collapsed = true;
+    };
+
     // Event listener für Action clicks
     const handleActionClick = (event) => {
       const clickedAction = event.target;
       const text = clickedAction.getAttribute('text');
+      const actions = shellPanel?.querySelectorAll('calcite-action');
       
       console.log('Button clicked:', text);
       
+      // Deaktiviere alle Actions
+      actions?.forEach(action => (action.active = false));
+      
+      if (panel && shellPanel) {
+        // Toggle Panel und Shell Panel
+        clickedAction.active = panel.closed;
+        shellPanel.collapsed = !shellPanel.collapsed;
+        panel.closed = !panel.closed;
+        panel.heading = text;
+      }
+      
+      // Navigation
       switch (text) {
         case 'Add':
           setCurrentPage('page1');
@@ -44,14 +69,22 @@ function App() {
       }
     };
 
-    // Füge Event listener zu allen calcite-action Elementen hinzu
-    const actions = document.querySelectorAll('calcite-action');
-    actions.forEach(action => {
+    // Event Listeners hinzufügen
+    if (panel) {
+      panel.addEventListener('calcitePanelClose', handlePanelClose);
+    }
+
+    const actions = shellPanel?.querySelectorAll('calcite-action');
+    actions?.forEach(action => {
       action.addEventListener('click', handleActionClick);
     });
 
+    // Cleanup
     return () => {
-      actions.forEach(action => {
+      if (panel) {
+        panel.removeEventListener('calcitePanelClose', handlePanelClose);
+      }
+      actions?.forEach(action => {
         action.removeEventListener('click', handleActionClick);
       });
     };
@@ -127,7 +160,12 @@ function App() {
 
   return (
     <calcite-shell>
-      <calcite-shell-panel slot="panel-start" position="start" id="shell-panel-start">
+      <calcite-shell-panel 
+        slot="panel-start" 
+        position="start" 
+        id="shell-panel-start"
+        ref={shellPanelRef}
+      >
         <calcite-action-bar slot="action-bar">
           <calcite-action-group>
             <calcite-action text="Add" icon="plus" text-enabled></calcite-action>
@@ -143,7 +181,12 @@ function App() {
             <calcite-action text="Settings" indicator icon="gear" text-enabled></calcite-action>
           </calcite-action-group>
         </calcite-action-bar>
-        <calcite-panel heading="Layers" id="panel-start" closable>
+        <calcite-panel 
+          heading="Layers" 
+          id="panel-start" 
+          closable
+          ref={panelRef}
+        >
           <calcite-block 
             collapsible 
             heading="Symbology" 
