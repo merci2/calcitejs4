@@ -1,0 +1,32 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--calcite-sans-family);
+}
+
+calcite-shell {
+  --calcite-shell-panel-width: 400px;
+}
+
+.content-area {
+  padding: 2rem;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--calcite-ui-background);
+}
+
+.content-area h1 {
+  color: var(--calcite-ui-text-1);
+  margin-bottom: 1rem;
+}
+
+.content-area p {
+  color: var(--calcite-ui-text-2);
+}

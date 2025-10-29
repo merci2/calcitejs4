@@ -1,0 +1,25 @@
+.panel {
+  height: 100%;
+}
+
+.content {
+  padding: 1rem;
+}
+
+.itemContent {
+  padding: 0.5rem 0;
+}
+
+.description {
+  margin: 0.5rem 0;
+  color: var(--calcite-ui-text-2);
+}
+
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--calcite-ui-text-3);
+  margin-top: 0.5rem;
+}
